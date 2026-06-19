@@ -18,9 +18,7 @@ const getLastVerification = (email) => {
     if (!stored) return null;
     const data = JSON.parse(stored);
     return data[email] || null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 };
 
 const setLastVerification = (email) => {
@@ -112,14 +110,13 @@ const alertStyles = {
   success: { background: 'rgba(16,124,65,0.07)', borderLeft: '3px solid #0a8c44', color: '#0a6e34' },
   error:   { background: 'rgba(234,31,37,0.07)', borderLeft: '3px solid #EA1F25', color: '#b81a1f' },
 };
-
 const AlertBox = ({ msg, type }) => (
   <div style={{ ...alertStyles[type], padding: '0.55rem 0.85rem', borderRadius: 6, fontSize: 13, marginBottom: 12, fontFamily: "'Poppins', sans-serif" }}>
     {msg}
   </div>
 );
 
-// ─── Loader spinner ───────────────────────────────────────────────────────────
+// ─── Loader ───────────────────────────────────────────────────────────────────
 const Loader = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ animation: 'lp-spin 0.8s linear infinite' }}>
     <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
@@ -130,16 +127,16 @@ const Loader = () => (
 const LoginPage = () => {
   const { message } = App.useApp();
 
-  const [step, setStep]         = useState(1);
-  const [loading, setLoading]   = useState(false);
-  const [email, setEmail]       = useState('');
-  const [emailVal, setEmailVal] = useState('');
-  const [otpVal, setOtpVal]     = useState('');
-  const [passVal, setPassVal]   = useState('');
-  const [showPass, setShowPass] = useState(false);
+  const [step, setStep]           = useState(1);
+  const [loading, setLoading]     = useState(false);
+  const [email, setEmail]         = useState('');
+  const [emailVal, setEmailVal]   = useState('');
+  const [otpVal, setOtpVal]       = useState('');
+  const [passVal, setPassVal]     = useState('');
+  const [showPass, setShowPass]   = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [canResend, setCanResend] = useState(false);
-  const [alert, setAlert]       = useState(null); // { msg, type }
+  const [alert, setAlert]         = useState(null);
 
   const showAlert = (msg, type = 'info') => {
     setAlert({ msg, type });
@@ -156,7 +153,6 @@ const LoginPage = () => {
     return () => clearInterval(t);
   }, [countdown, step]);
 
-  // Step 1 — Email
   const onSubmitEmail = async (e) => {
     e.preventDefault();
     if (!emailVal || !emailVal.includes('@')) { showAlert('Please enter a valid email address.', 'error'); return; }
@@ -193,7 +189,6 @@ const LoginPage = () => {
     setLoading(false);
   };
 
-  // Step 2 — OTP
   const onSubmitOtp = async (e) => {
     e.preventDefault();
     if (!otpVal || otpVal.length !== 6) { showAlert('Please enter the 6-digit OTP.', 'error'); return; }
@@ -213,7 +208,6 @@ const LoginPage = () => {
     setLoading(false);
   };
 
-  // Step 3 — Password
   const onSubmitPassword = async (e) => {
     e.preventDefault();
     if (!passVal || passVal.length < 6) { showAlert('Password must be at least 6 characters.', 'error'); return; }
@@ -233,7 +227,6 @@ const LoginPage = () => {
     setLoading(false);
   };
 
-  // Forgot password
   const handleForgotPassword = async () => {
     if (!email) { showAlert('Please enter your email first.', 'error'); setStep(1); return; }
     try {
@@ -242,7 +235,6 @@ const LoginPage = () => {
     } catch (error) { showAlert(error.message || 'Failed to send reset link.', 'error'); }
   };
 
-  // Resend OTP
   const handleResendOTP = async () => {
     setLoading(true);
     const res = await fetch('/api/opt-send-verify', {
@@ -301,6 +293,28 @@ const LoginPage = () => {
     pointerEvents: 'none', display: 'flex', top: '50%', transform: 'translateY(-50%)',
   };
 
+  // ─── Build info rows dynamically from TrsutData ───────────────────────────
+  const infoRows = [
+    TrsutData.address && {
+      icon: <IconPin />,
+      text: <span>{TrsutData.address}</span>,
+    },
+    TrsutData.contact && {
+      icon: <IconPhone />,
+      text: (
+        <span>
+          {TrsutData.contact.split('/').map((c, i, arr) => (
+            <React.Fragment key={i}>
+              <strong style={{ color: '#2a1a0a' }}>{c.trim()}</strong>
+              {i < arr.length - 1 && ' / '}
+            </React.Fragment>
+          ))}
+        </span>
+      ),
+    },
+
+  ].filter(Boolean);
+
   return (
     <>
       <style>{`
@@ -332,16 +346,30 @@ const LoginPage = () => {
           {/* Emblem */}
           <div className="lp-mandala" style={{ width: 176, height: 176, borderRadius: '50%', border: '2px solid #d4af37', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', marginBottom: '1.5rem' }}>
             <div style={{ width: 118, height: 118, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 1 }}>
-              {/* <span style={{ fontFamily: "'Noto Sans Devanagari', sans-serif", fontSize: '2.6rem', color: '#d4af37', lineHeight: 1 }}>ॐ</span> */}
-              <Image src={"/Images/logormImg.png"} alt="Trust Logo" width={80} height={80} style={{ width: '100%', height: "100%", borderRadius: 8, boxShadow: '0 4px 12px rgba(212,175,55,0.3)' }} />
+              {TrsutData.logo ? (
+                <Image
+                  src={TrsutData.logo}
+                  alt={`${TrsutData.name} Logo`}
+                  width={80}
+                  height={80}
+                  style={{ width: '100%', height: '100%', borderRadius: 8, boxShadow: '0 4px 12px rgba(212,175,55,0.3)' }}
+                />
+              ) : (
+                <span style={{ fontFamily: "'Noto Sans Devanagari', sans-serif", fontSize: '2.6rem', color: '#d4af37', lineHeight: 1 }}>ॐ</span>
+              )}
             </div>
           </div>
 
           {/* Trust name */}
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontFamily: "'Noto Sans Devanagari', sans-serif", fontSize: '1.05rem', fontWeight: 600, color: '#1a0f5e', lineHeight: 1.4 }}>श्री वासुदेव जनसेवा</div>
-            <div style={{ fontFamily: "'Noto Sans Devanagari', sans-serif", fontSize: '1.05rem', fontWeight: 600, color: '#1a0f5e', lineHeight: 1.4 }}>एजुकेशन एंड चैरिटेबल ट्रस्ट</div>
-            <div style={{ fontSize: 11, color: '#6b5a3e', letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 4 }}>गुजरात · राजस्थान</div>
+            <div style={{ fontFamily: "'Noto Sans Devanagari', sans-serif", fontSize: '1.05rem', fontWeight: 600, color: '#1a0f5e', lineHeight: 1.5 }}>
+              {TrsutData.name}
+            </div>
+            {TrsutData.cityState && (
+              <div style={{ fontSize: 11, color: '#6b5a3e', letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 4 }}>
+                {TrsutData.cityState}
+              </div>
+            )}
           </div>
 
           {/* Divider */}
@@ -351,13 +379,9 @@ const LoginPage = () => {
             <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, #d4af37, transparent)' }} />
           </div>
 
-          {/* Info rows */}
+          {/* Info rows — dynamic */}
           <div style={{ width: '100%' }}>
-            {[
-              { icon: <IconPin />, text: <span>लाखणी-थराद हाईवे, लाखणी, <strong style={{ color: '#2a1a0a' }}>बनासकांठा (वाव-थराद)</strong></span> },
-              { icon: <IconPhone />, text: <span><strong style={{ color: '#2a1a0a' }}>9979627618</strong> / <strong style={{ color: '#2a1a0a' }}>9724133283</strong> / 9924663176</span> },
-              { icon: <IconPerson />, text: <span>अध्यक्ष: <strong style={{ color: '#2a1a0a' }}>उत्तमसिंह डी. राजपूत</strong></span> },
-            ].map((row, i) => (
+            {infoRows.map((row, i) => (
               <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12, color: '#6b5a3e', lineHeight: 1.5, marginBottom: 8 }}>
                 <span style={{ flexShrink: 0, marginTop: 1, color: '#EA1F25' }}>{row.icon}</span>
                 {row.text}
@@ -366,13 +390,13 @@ const LoginPage = () => {
           </div>
 
           {/* Reg badge */}
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: '#f9f0d0', border: '1px solid rgba(212,175,55,0.4)', borderRadius: 4, padding: '0.28rem 0.75rem', fontSize: 11, color: '#543f27', fontWeight: 700, letterSpacing: '0.06em', marginTop: 12 }}>
-            <IconShield /> रजि. नं. Guj/7039/BK
-          </div>
+          {TrsutData.regNo && (
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: '#f9f0d0', border: '1px solid rgba(212,175,55,0.4)', borderRadius: 4, padding: '0.28rem 0.75rem', fontSize: 11, color: '#543f27', fontWeight: 700, letterSpacing: '0.06em', marginTop: 12 }}>
+              <IconShield /> Reg. No. {TrsutData.regNo}
+            </div>
+          )}
 
-          <div style={{ fontFamily: "'Noto Sans Devanagari', sans-serif", fontSize: 12, color: 'rgba(26,15,94,0.5)', textAlign: 'center', marginTop: 16 }}>
-            ॥ श्री गणेशाय नमः ॥ &nbsp; ॥ जय माताजी ॥
-          </div>
+         
         </div>
 
         {/* ── Right Panel ── */}
@@ -407,15 +431,7 @@ const LoginPage = () => {
                     <label style={labelStyle}>Email Address</label>
                     <div style={{ position: 'relative' }}>
                       <span style={inputIconStyle}><IconMail /></span>
-                      <input
-                        type="email"
-                        className="lp-input"
-                        style={inputStyle}
-                        placeholder="you@example.com"
-                        value={emailVal}
-                        onChange={e => setEmailVal(e.target.value)}
-                        autoComplete="email"
-                      />
+                      <input type="email" className="lp-input" style={inputStyle} placeholder="you@example.com" value={emailVal} onChange={e => setEmailVal(e.target.value)} autoComplete="email" />
                     </div>
                   </div>
                   <button type="submit" className="lp-btn" style={btnPrimary} disabled={loading}>
@@ -432,16 +448,7 @@ const LoginPage = () => {
                     <label style={labelStyle}>One-Time Password</label>
                     <div style={{ position: 'relative' }}>
                       <span style={inputIconStyle}><IconOTP /></span>
-                      <input
-                        type="text"
-                        className="lp-input"
-                        style={inputStyle}
-                        placeholder="6-digit OTP"
-                        maxLength={6}
-                        value={otpVal}
-                        onChange={e => setOtpVal(e.target.value.replace(/\D/g, ''))}
-                        autoComplete="one-time-code"
-                      />
+                      <input type="text" className="lp-input" style={inputStyle} placeholder="6-digit OTP" maxLength={6} value={otpVal} onChange={e => setOtpVal(e.target.value.replace(/\D/g, ''))} autoComplete="one-time-code" />
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, fontSize: 12, color: '#6b5a3e' }}>
                       <span>Sent to {email}</span>
@@ -449,16 +456,8 @@ const LoginPage = () => {
                     </div>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                    <button
-                      type="button"
-                      style={{ ...btnLink, opacity: canResend ? 1 : 0.4, cursor: canResend ? 'pointer' : 'not-allowed' }}
-                      onClick={canResend ? handleResendOTP : undefined}
-                    >
-                      Resend OTP
-                    </button>
-                    <button type="button" style={btnLink} onClick={() => setStep(1)}>
-                      ← Change Email
-                    </button>
+                    <button type="button" style={{ ...btnLink, opacity: canResend ? 1 : 0.4, cursor: canResend ? 'pointer' : 'not-allowed' }} onClick={canResend ? handleResendOTP : undefined}>Resend OTP</button>
+                    <button type="button" style={btnLink} onClick={() => setStep(1)}>← Change Email</button>
                   </div>
                   <button type="submit" className="lp-btn" style={btnPrimary} disabled={loading}>
                     {loading && <Loader />}
@@ -474,28 +473,14 @@ const LoginPage = () => {
                     <label style={labelStyle}>Password</label>
                     <div style={{ position: 'relative' }}>
                       <span style={inputIconStyle}><IconLock /></span>
-                      <input
-                        type={showPass ? 'text' : 'password'}
-                        className="lp-input"
-                        style={{ ...inputStyle, paddingRight: 44 }}
-                        placeholder="Enter your password"
-                        value={passVal}
-                        onChange={e => setPassVal(e.target.value)}
-                        autoComplete="current-password"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPass(p => !p)}
-                        style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#6b5a3e', display: 'flex', padding: 0 }}
-                      >
+                      <input type={showPass ? 'text' : 'password'} className="lp-input" style={{ ...inputStyle, paddingRight: 44 }} placeholder="Enter your password" value={passVal} onChange={e => setPassVal(e.target.value)} autoComplete="current-password" />
+                      <button type="button" onClick={() => setShowPass(p => !p)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#6b5a3e', display: 'flex', padding: 0 }}>
                         {showPass ? <IconEyeOff /> : <IconEye />}
                       </button>
                     </div>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
-                    <button type="button" style={btnLink} onClick={handleForgotPassword}>
-                      Forgot Password?
-                    </button>
+                    <button type="button" style={btnLink} onClick={handleForgotPassword}>Forgot Password?</button>
                   </div>
                   <button type="submit" className="lp-btn" style={btnPrimary} disabled={loading}>
                     {loading && <Loader />}
@@ -507,7 +492,7 @@ const LoginPage = () => {
 
             {/* Card footer */}
             <div style={{ padding: '1rem 2rem 1.5rem', borderTop: '1px solid rgba(84,63,39,0.1)', textAlign: 'center', fontSize: 11, color: '#6b5a3e', lineHeight: 1.6 }}>
-              <strong style={{ color: '#543f27' }}>Secure Portal</strong> — श्री वासुदेव जनसेवा ट्रस्ट
+              <strong style={{ color: '#543f27' }}>Secure Portal</strong> — {TrsutData.name}
               <br />All data protected &amp; encrypted
             </div>
           </div>
