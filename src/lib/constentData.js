@@ -6,7 +6,7 @@ import stampImg from "@/app/api/helperfile/Images/stampImg";
 
 export const TrsutData={
     name:"સરીયાદે ચેરીટેબલ ફાઉન્ડેશન",
-    cityState:"गुजरात-राजस्थान",
+    cityState:"ગુજરાત-રાજસ્થાન",
     address:"મુ. હરિયાવાડા, તા. દાંતીવાડા, જિ. બનાસકાંઠા-૩૮૫૫૪૫",
     contact:"9426301076 / 9427647182 / 7043231660",
     contactPerson:"Hakamabhai k prajapati,Pravin modi",
@@ -14,7 +14,7 @@ export const TrsutData={
     frameImg:certificateImg,
     email:"",
     website:"",
-    regNo:"U85490GJ2026NPL172690",
+    regNo:"Reg No.:U85490GJ2026NPL172690",
     stampImg:stampImg,
     logo:logo,
     RightLogo:null,
@@ -26,7 +26,7 @@ export const TrsutData={
 
 export const pdfColors={
 bgColor:'#ffffff',
-borderColor:'#eb3694',
+borderColor:'#942A2C',
 headingColor:'#eb1e23',
 schemeColor:'#1a0f5e',
 infoLabelColor:'#EA1F25',
